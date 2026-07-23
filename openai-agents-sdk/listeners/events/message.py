@@ -16,6 +16,8 @@ from agent import AgentDeps, run_agent
 from thread_context import conversation_store
 from listeners.views.feedback_builder import build_feedback_blocks
 
+print("I'm in listeners/events/message.py")
+
 
 def handle_message(
     client: WebClient,
@@ -27,6 +29,7 @@ def handle_message(
     set_status: SetStatus,
 ):
     """Handle messages sent to the agent via DM or in threads the bot is part of."""
+    print("I'm in listeners/events/message.py/handle_message()")
     # --- Early filtering: figure out if we should even respond ---
 
     # "subtype" is set for special, non-plain-text messages (message edits,

@@ -8,4 +8,6 @@
 
 from .emoji_reaction import add_emoji_reaction
 
+print("I'm in agent/tools/__init__.py")
+
 __all__ = ["add_emoji_reaction"]

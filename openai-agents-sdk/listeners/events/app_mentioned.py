@@ -16,9 +16,16 @@ from logging import Logger
 from slack_bolt import BoltContext, Say, SayStream, SetStatus
 from slack_sdk import WebClient
 
-from agent import AgentDeps, run_agent  # our agent's context type + the function that runs it
+from agent import (
+    AgentDeps,
+    run_agent,
+)  # our agent's context type + the function that runs it
 from thread_context import conversation_store  # shared in-memory chat history store
-from listeners.views.feedback_builder import build_feedback_blocks  # thumbs up/down buttons
+from listeners.views.feedback_builder import (
+    build_feedback_blocks,
+)  # thumbs up/down buttons
+
+print("I'm in listeners/events/app_mentioned.py")
 
 
 # Bolt supplies each of these arguments automatically based on their names,
@@ -34,6 +41,7 @@ def handle_app_mentioned(
     set_status: SetStatus,
 ):
     """Handle @mentions in channels."""
+    print("I'm in listeners/events/app_mentioned.py/handle_app_mentioned()")
     try:
         channel_id = context.channel_id
         # The raw text of the message, e.g. "<@U123ABC> what's the weather?".

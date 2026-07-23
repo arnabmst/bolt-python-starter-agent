@@ -6,13 +6,19 @@
 
 from logging import Logger
 
-from slack_bolt import Ack, BoltContext  # Ack: function to acknowledge the button click; BoltContext: request info
+from slack_bolt import (
+    Ack,
+    BoltContext,
+)  # Ack: function to acknowledge the button click; BoltContext: request info
 from slack_sdk import WebClient
+
+print("I'm in listeners/actions/feedback_buttons.py")
 
 
 def handle_feedback_button(
     ack: Ack, body: dict, client: WebClient, context: BoltContext, logger: Logger
 ):
+    print("I'm in listeners/actions/feedback_buttons.py/handle_feedback_button()")
     """Handle thumbs up/down feedback on agent responses."""
     # Slack requires every interactive action to be "acknowledged" within a
     # few seconds, or Slack shows the user an error/retries the request.

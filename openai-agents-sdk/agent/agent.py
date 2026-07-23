@@ -15,12 +15,17 @@ import logging  # for printing debug/info messages
 # Agent = represents one configured AI agent (model + instructions + tools).
 # Runner = actually executes an Agent against some input and returns a result.
 from agents import Agent, Runner
+
 # A specific kind of MCP (Model Context Protocol) server connection: one that
 # talks over streamable HTTP. We use it to connect to Slack's own MCP server.
 from agents.mcp import MCPServerStreamableHttp
 
 from agent.deps import AgentDeps  # the small "context" object defined in deps.py
-from agent.tools import add_emoji_reaction  # our one custom tool (see agent/tools/emoji_reaction.py)
+from agent.tools import (
+    add_emoji_reaction,
+)  # our one custom tool (see agent/tools/emoji_reaction.py)
+
+print("I'm in agent/agent.py")
 
 # The SYSTEM_PROMPT is the agent's "instructions" — a big block of text that
 # tells the model how to behave (tone, formatting rules, when to use tools).
@@ -85,7 +90,9 @@ SLACK_MCP_URL = "https://mcp.slack.com/mcp"
 agent = Agent[AgentDeps](
     name="Starter Agent",  # a human-readable name for this agent
     instructions=SYSTEM_PROMPT,  # the system prompt defined above
-    tools=[add_emoji_reaction],  # list of tools (functions) the model is allowed to call
+    tools=[
+        add_emoji_reaction
+    ],  # list of tools (functions) the model is allowed to call
     model="gpt-4.1-mini",  # which underlying LLM to use
 )
 
@@ -98,6 +105,8 @@ def run_agent(input_items, deps):
     deps: an AgentDeps instance carrying the Slack client, IDs, and tokens
         for the current conversation.
     """
+    print("I'm in agent/agent.py/run_agent()")
+
     # Only connect to the Slack MCP server if this specific user has
     # authorized it (i.e. we have a per-user OAuth token for them).
     if deps.user_token:
@@ -121,6 +130,9 @@ def run_agent(input_items, deps):
 # (which asyncio.run(...) above provides).
 async def _run_with_mcp(input_items, deps):
     """Run the agent with the Slack MCP Server connected."""
+
+    print("I'm in agent/agent.py/_run_with_mcp()")
+
     # Describe the MCP server connection: its URL, plus an Authorization
     # header carrying this specific user's Slack OAuth token so the MCP
     # server acts with their permissions.

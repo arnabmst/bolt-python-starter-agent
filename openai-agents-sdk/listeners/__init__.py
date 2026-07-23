@@ -12,10 +12,13 @@ from slack_bolt import App  # type hint only
 #           but still has its own no-op register() for structural consistency).
 from listeners import actions, events, views
 
+print("I'm in listeners/__init__.py")
+
 
 def register_listeners(app: App):
     # Each of these calls goes into that sub-package's __init__.py and hooks
     # its specific handlers onto the shared `app` object.
+    print("I'm in listeners/__init__.py/register()")
     actions.register(app)
     events.register(app)
     views.register(app)

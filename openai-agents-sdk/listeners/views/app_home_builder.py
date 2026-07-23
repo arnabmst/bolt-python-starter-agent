@@ -5,6 +5,8 @@
 # format. It has no side effects (doesn't call Slack itself) — the caller
 # (app_home_opened.py) is responsible for actually publishing this view.
 
+print("I'm in listeners/views/app_home_builder.py")
+
 
 def build_app_home_view(
     install_url: str | None = None, is_connected: bool = False

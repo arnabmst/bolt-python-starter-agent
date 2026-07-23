@@ -13,6 +13,8 @@
 
 from slack_bolt import App
 
+print("I'm in listeners/views/__init__.py")
+
 
 def register(app: App):
     pass  # intentionally empty — see module docstring above

@@ -9,12 +9,16 @@ import os  # to read environment variables like SLACK_CLIENT_ID
 from logging import Logger  # type hint for the logger Bolt injects into this handler
 from urllib.parse import urljoin  # safely joins a base URL with a path
 
-from slack_bolt import BoltContext  # holds per-request info Bolt figured out (user_id, tokens, etc.)
+from slack_bolt import (
+    BoltContext,
+)  # holds per-request info Bolt figured out (user_id, tokens, etc.)
 from slack_sdk import WebClient  # the Slack API client used to call views_publish etc.
 
 # build_app_home_view is defined in listeners/views/app_home_builder.py — it
 # returns the Block Kit JSON structure describing what the Home tab looks like.
 from listeners.views.app_home_builder import build_app_home_view
+
+print("I'm in listeners/events/app_home_opened.py")
 
 # A list of "suggested prompt" buttons shown at the top of a fresh DM with the
 # bot, to help users get started. Each is a dict with a button title and the
@@ -40,6 +44,8 @@ def handle_app_home_opened(
         * ``"messages"`` -- pin suggested prompts to the top of the DM.
         * ``"home"``     -- publish the App Home Block Kit view.
     """
+
+    print("I'm in listeners/events/app_home_opened.py/handle_app_home_opened()")
     # Wrap the whole handler in try/except so that if anything unexpected
     # goes wrong, we log it instead of crashing the whole app process.
     try:

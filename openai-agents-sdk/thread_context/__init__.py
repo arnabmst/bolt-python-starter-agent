@@ -8,6 +8,8 @@
 
 from .store import ConversationStore  # the class defined in store.py
 
+print("I'm in thread_context/__init__.py")
+
 # Instantiating it here (at import time, not inside a function) means this
 # object is created exactly once when the app starts, and stays alive/shared
 # for as long as the process runs.

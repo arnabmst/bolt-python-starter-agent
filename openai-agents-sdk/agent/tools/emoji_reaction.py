@@ -9,11 +9,21 @@
 
 import random  # used to randomly skip some reactions so behavior feels less robotic
 
-from agents import function_tool  # decorator that turns a plain function into an agent-callable tool
-from agents.run_context import RunContextWrapper  # wraps the AgentDeps context so tools can access it
-from slack_sdk.errors import SlackApiError  # exception type raised when a Slack API call fails
+from agents import (
+    function_tool,
+)  # decorator that turns a plain function into an agent-callable tool
+from agents.run_context import (
+    RunContextWrapper,
+)  # wraps the AgentDeps context so tools can access it
+from slack_sdk.errors import (
+    SlackApiError,
+)  # exception type raised when a Slack API call fails
 
-from agent.deps import AgentDeps  # the dataclass holding Slack client/IDs for the current request
+from agent.deps import (
+    AgentDeps,
+)  # the dataclass holding Slack client/IDs for the current request
+
+print("I'm in agent/tools/emoji_reaction.py")
 
 
 # The @function_tool decorator inspects this function's signature, name, and
@@ -48,6 +58,8 @@ async def add_emoji_reaction(
     Args:
         emoji_name: The Slack emoji name without colons (e.g. 'tada', 'wrench', 'pray').
     """
+    print("I'm in agent/tools/emoji_reaction.py/add_emoji_reaction()")
+
     # NOTE: everything above this line, including the triple-quoted string,
     # is a "docstring" — the framework reads this text and sends it to the
     # model as the tool's description, so wording it clearly actually affects

@@ -8,10 +8,13 @@ from slack_bolt import App
 
 from .feedback_buttons import handle_feedback_button
 
+print("I'm in listeners/actions/__init__.py")
+
 
 def register(app: App):
     # app.action("action_id") registers a function to run whenever a user
     # clicks a Block Kit element whose action_id matches "feedback". The
     # feedback buttons are built with action_id="feedback" in
     # listeners/views/feedback_builder.py, which is what links them together.
+    print("I'm in listeners/actions/__init__.py/register()")
     app.action("feedback")(handle_feedback_button)

@@ -14,21 +14,35 @@ import json  # for reading manifest.json (which is a JSON file)
 import logging  # for printing debug/info/error messages
 import os  # for reading environment variables
 from pathlib import Path  # a modern, convenient way to work with file paths
-from urllib.parse import urljoin  # safely combines a base URL with a path, e.g. "https://x.com" + "/install"
+from urllib.parse import (
+    urljoin,
+)  # safely combines a base URL with a path, e.g. "https://x.com" + "/install"
 
 # --- Third-party imports ---
 from dotenv import load_dotenv  # loads variables from a .env file into os.environ
 from slack_bolt import App  # the core Bolt framework "app" object
-from slack_bolt.authorization.authorize_result import AuthorizeResult  # represents "who is allowed to act, with which token"
-from slack_bolt.oauth.oauth_settings import OAuthSettings  # configuration for Slack's OAuth install flow
+from slack_bolt.authorization.authorize_result import (
+    AuthorizeResult,
+)  # represents "who is allowed to act, with which token"
+from slack_bolt.oauth.oauth_settings import (
+    OAuthSettings,
+)  # configuration for Slack's OAuth install flow
 from slack_sdk import WebClient  # low-level Slack API client
-from slack_sdk.oauth.installation_store import FileInstallationStore  # saves/reads OAuth installations to local files
-from slack_sdk.oauth.state_store import FileOAuthStateStore  # tracks short-lived OAuth "state" values (CSRF protection) in local files
+from slack_sdk.oauth.installation_store import (
+    FileInstallationStore,
+)  # saves/reads OAuth installations to local files
+from slack_sdk.oauth.state_store import (
+    FileOAuthStateStore,
+)  # tracks short-lived OAuth "state" values (CSRF protection) in local files
 
 # --- Local import ---
 # register_listeners is defined in listeners/__init__.py and wires up all our
 # event/action/view handlers onto the app.
 from listeners import register_listeners
+
+print(
+    "I'm in app_oauth.py, which is the 'real deployment' entry point for multi-workspace OAuth installs."
+)
 
 # Load key=value pairs from a local ".env" file into the environment.
 # override=False means real environment variables always win over the .env file.

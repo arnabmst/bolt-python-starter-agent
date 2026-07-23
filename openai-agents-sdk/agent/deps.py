@@ -6,9 +6,13 @@
 # which thread, etc.). It gets built fresh for every incoming message and
 # passed through to the agent and its tools.
 
-from dataclasses import dataclass  # a decorator that auto-generates boilerplate for simple data-holding classes
+from dataclasses import (
+    dataclass,
+)  # a decorator that auto-generates boilerplate for simple data-holding classes
 
 from slack_sdk import WebClient  # type of the Slack API client we store a reference to
+
+print("I'm in agent/deps.py")
 
 
 # @dataclass automatically writes an __init__ method (constructor) for this

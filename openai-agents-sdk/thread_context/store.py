@@ -9,6 +9,8 @@
 import threading  # provides Lock, used to make this safe to use from multiple threads at once
 import time  # used to record/check timestamps for expiring old entries
 
+print("I'm in thread_context/store.py")
+
 
 class ConversationStore:
     """Thread-safe in-memory conversation history store.
@@ -17,10 +19,13 @@ class ConversationStore:
     Includes TTL-based cleanup and a maximum conversation limit.
     """
 
+    print("I'm in thread_context/store.py/ConversationStore()")
+
     # __init__ is Python's constructor: it runs automatically whenever you
     # write `ConversationStore()` (as thread_context/__init__.py does),
     # setting up this object's initial state.
     def __init__(self, ttl_seconds: int = 86400, max_conversations: int = 1000):
+        print("I'm in thread_context/store.py/ConversationStore().__init__()")
         # The actual storage: a dict whose keys are (channel_id, thread_ts)
         # TUPLES (a pair of two strings) and whose values are small dicts
         # holding {"messages": [...], "timestamp": ...}. Using a tuple of two
@@ -45,6 +50,7 @@ class ConversationStore:
 
         Returns None if no history exists or if the history has expired.
         """
+        print("I'm in thread_context/store.py/ConversationStore().get_history()")
         # Build the same composite key format used when history was saved.
         key = (channel_id, thread_ts)
         # "with self._lock:" acquires the lock for the duration of this
@@ -65,6 +71,7 @@ class ConversationStore:
 
     def set_history(self, channel_id: str, thread_ts: str, messages: list) -> None:
         """Store conversation history for a thread."""
+        print("I'm in thread_context/store.py/ConversationStore().set_history()")
         key = (channel_id, thread_ts)
         with self._lock:
             # Overwrite (or create) this thread's entry with the latest
@@ -80,6 +87,7 @@ class ConversationStore:
 
     def _cleanup(self) -> None:
         """Remove expired entries and enforce max conversation limit."""
+        print("I'm in thread_context/store.py/ConversationStore().cleanup()")
         now = time.time()
 
         # A "list comprehension": builds a new list by looping over
