@@ -4,20 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-A monorepo containing three parallel implementations of a **Starter Agent** for Slack built with Bolt for Python. All implementations are functionally identical from the Slack user's perspective but use different AI agent frameworks:
+A minimal **Starter Agent** for Slack built with Bolt for Python and the **OpenAI Agents SDK**. It includes one example tool (emoji reactions) and optional Slack MCP Server integration.
 
-- `claude-agent-sdk/` -- Built with **Claude Agent SDK**
-- `openai-agents-sdk/` -- Built with **OpenAI Agents SDK**
-- `pydantic-ai/` -- Built with **Pydantic AI**
-
-This is a minimal starter template. It includes one example tool (emoji reactions) and optional Slack MCP Server integration.
+All application code lives in `openai-agents-sdk/`. See `openai-agents-sdk/.claude/CLAUDE.md` for implementation-specific notes.
 
 ## Commands
 
-All commands must be run from within the respective project directory (`claude-agent-sdk/`, `openai-agents-sdk/`, or `pydantic-ai/`).
+All commands must be run from within `openai-agents-sdk/`.
 
 ```sh
-# Run the app (requires .env with OPENAI_API_KEY or ANTHROPIC_API_KEY; Slack tokens optional with CLI)
+# Run the app (requires .env with OPENAI_API_KEY; Slack tokens optional with CLI)
 slack run          # via Slack CLI
 python3 app.py     # directly
 
@@ -29,47 +25,34 @@ ruff format --check .
 pytest
 ```
 
-## Monorepo Structure
+## Structure
 
 ```
-.github/              # Shared CI workflows and dependabot config
-claude-agent-sdk/    # Claude Agent SDK implementation
-openai-agents-sdk/   # OpenAI Agents SDK implementation
-pydantic-ai/         # Pydantic AI implementation
+.github/              # CI workflows and dependabot config (scoped to openai-agents-sdk)
+openai-agents-sdk/    # The app: entry points, listeners, agent, tests
 ```
 
-CI runs ruff lint/format checks against all directories via a matrix strategy in `.github/workflows/ruff.yml`. Dependabot monitors `requirements.txt` in all directories independently.
+CI runs ruff lint/format checks and pytest against `openai-agents-sdk/` via `.github/workflows/ruff.yml` and `tests.yml`. Dependabot monitors `requirements.txt` in both `/` and `/openai-agents-sdk`.
 
-## Architecture (shared across all implementations)
+## Architecture
 
-Three-layer design: **app.py** -> **listeners/** -> **agent/**
+Three-layer design: **app.py** / **app_oauth.py** -> **listeners/** -> **agent/**
 
-**Entry point (`app.py`)** initializes Bolt with Socket Mode and calls `register_listeners(app)`.
+**Entry points**: `app.py` initializes Bolt with Socket Mode (single workspace, local dev) and calls `register_listeners(app)`. `app_oauth.py` runs an HTTP server with Slack's OAuth install flow (multi-workspace) and a `SLACK_BOT_TOKEN` fallback for pre-install use.
 
 **Listeners** are organized by Slack platform feature:
 - `listeners/events/` -- `app_home_opened`, `app_mentioned`, `message`
 - `listeners/actions/` -- `feedback_buttons`
+- `listeners/views/` -- Block Kit builders for the App Home view and feedback buttons (not handlers themselves)
 
 Each sub-package has a `register(app)` function called from `listeners/__init__.py`.
 
-**AgentDeps** (`agent/deps.py`) is a dataclass carrying `client`, `user_id`, `channel_id`, `thread_ts`. Constructed in each listener handler and passed to the agent at runtime.
+**Agent (`agent/agent.py`)** is an `Agent[AgentDeps]` (OpenAI Agents SDK) with the model set directly on the agent (`model="gpt-4.1-mini"`). Tools are `@function_tool`-decorated async functions, each in its own file under `agent/tools/`. Execution uses `Runner.run_sync(agent, input=..., context=deps)`.
 
-**Conversation history** (`thread_context/store.py`) is a thread-safe in-memory dict keyed by `(channel_id, thread_ts)` with TTL-based cleanup. This enables multi-turn context.
+**AgentDeps** (`agent/deps.py`) is a dataclass carrying `client`, `user_id`, `channel_id`, `thread_ts`, `message_ts`, `user_token`. Constructed in each listener handler and passed to the agent at runtime.
+
+**Conversation history** (`thread_context/store.py`) is a thread-safe in-memory dict keyed by `(channel_id, thread_ts)` with TTL-based cleanup. Stored as a generic `list` and combined with new user input before each `Runner.run_sync()` call: `input_items = history + [{"role": "user", "content": text}]`. After execution, `result.to_input_list()` is stored back.
 
 **Handler flow** (DM, mention): get history from store -> run agent -> post response in thread with feedback blocks -> store updated messages.
 
-## Key Differences Between Implementations
-
-| Aspect | Claude Agent SDK | OpenAI Agents SDK | Pydantic AI |
-|--------|-----------------|-------------------|-------------|
-| Agent file | `agent/agent.py` | `agent/agent.py` | `agent/agent.py` |
-| App type | `AsyncApp` (fully async) | `App` (sync) | `App` (sync) |
-| Agent definition | `ClaudeSDKClient` with `ClaudeAgentOptions` | `Agent[AgentDeps](model="gpt-4.1-mini")` | `Agent(deps_type=AgentDeps)` |
-| Model config | Managed by SDK (Claude models) | Set directly on agent constructor | `get_model()` selects provider at runtime (Anthropic preferred) |
-| Tool definition | `@tool` decorated functions via MCP server | `@function_tool` decorated functions | Plain async functions |
-| Tool context param | `args` dict (no context param) | `RunContextWrapper[AgentDeps]` | `RunContext[AgentDeps]` |
-| Execution | `await run_agent(text, session_id=...)` | `Runner.run_sync(agent, input=..., context=...)` | `agent.run_sync(text, model=..., deps=..., message_history=...)` |
-| Result output | `response_text` from collected `TextBlock.text` | `result.final_output` | `result.output` |
-| Conversation history | Session-based via `resume` (server-side) | `list` stored locally | `list[ModelMessage]` stored locally |
-| API key env var | `ANTHROPIC_API_KEY` | `OPENAI_API_KEY` | `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` |
-| Feedback blocks | Native `FeedbackButtonsElement` | Native `FeedbackButtonsElement` | Native `FeedbackButtonsElement` |
+**Feedback blocks** use the native `FeedbackButtonsElement` from `slack_sdk.models.blocks`. A single `feedback` action ID is registered.

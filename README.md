@@ -2,17 +2,9 @@
 
 A minimal starter template for building AI-powered Slack agents with [Bolt for Python](https://docs.slack.dev/tools/bolt-python/). Works with the [Slack MCP Server](https://github.com/slackapi/slack-mcp-server) to search messages, read channels, send messages, and manage canvases — all from within your agent. Includes one example tool (emoji reactions), giving you a clean foundation to build on.
 
-## Choose Your Framework
+## Framework
 
-This repo contains the same app built with three different AI agent frameworks. Pick the one that fits your stack:
-
-| App | Directory | Get Started | Framework |
-|-----|-----------|-------------|-----------|
-| **Claude Agent SDK** | `claude-agent-sdk/` | [View README](./claude-agent-sdk/README.md) | [claude-agent-sdk](https://platform.claude.com/docs/en/agent-sdk/overview) |
-| **OpenAI Agents SDK** | `openai-agents-sdk/` | [View README](./openai-agents-sdk/README.md) | [openai-agents](https://openai.github.io/openai-agents-python/) |
-| **Pydantic AI** | `pydantic-ai/` | [View README](./pydantic-ai/README.md) | [pydantic-ai](https://ai.pydantic.dev/) |
-
-All implementations share the same Slack listener layer and the same user experience. The only difference is how the agent is defined and executed under the hood.
+Built with the [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/). See [`openai-agents-sdk/README.md`](./openai-agents-sdk/README.md) for setup instructions.
 
 ## What It Can Do
 
@@ -34,7 +26,7 @@ Once the agent is running, there are several ways to interact:
 * **Channel @mentions** — Invite the agent to a channel by typing `/invite @agent-name`, then @mention it with your message. It responds in a thread so the channel stays clean.
 * **Assistant Panel** — Click _Add Agent_ in the top-right corner of Slack, select the agent, and choose a suggested prompt like _Write a Message_, _Summarize_, or _Brainstorm_.
 
-For full setup instructions, pick a framework above and follow the README in that directory.
+For full setup instructions, see [`openai-agents-sdk/README.md`](./openai-agents-sdk/README.md).
 
 ## Local Development
 
