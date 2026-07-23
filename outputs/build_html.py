@@ -1,15 +1,23 @@
-import re, markdown, pathlib
+import re
+import markdown
+import pathlib
 
 SRC = "/sessions/friendly-funny-cannon/mnt/uploads/ded674ed-f4e5-49b5-b121-e3419b89652c-1784806297378_HOW_IT_WORKS.md"
-MERMAID_JS = pathlib.Path("/sessions/friendly-funny-cannon/mnt/outputs/node_modules/mermaid/dist/mermaid.min.js").read_text()
+MERMAID_JS = pathlib.Path(
+    "/sessions/friendly-funny-cannon/mnt/outputs/node_modules/mermaid/dist/mermaid.min.js"
+).read_text()
 
 text = pathlib.Path(SRC).read_text()
 
 # Extract mermaid code blocks and replace with placeholder divs
 mermaid_blocks = []
+
+
 def stash_mermaid(m):
     mermaid_blocks.append(m.group(1))
-    return f"\n@@MERMAID{len(mermaid_blocks)-1}@@\n"
+    return f"\n@@MERMAID{len(mermaid_blocks) - 1}@@\n"
+
+
 text = re.sub(r"```mermaid\n(.*?)```", stash_mermaid, text, flags=re.DOTALL)
 
 html_body = markdown.markdown(
@@ -63,5 +71,7 @@ window.renderMermaid = async () => {{ await mermaid.run(); return true; }};
 </script>
 </body></html>"""
 
-pathlib.Path("/sessions/friendly-funny-cannon/mnt/outputs/HOW_IT_WORKS.html").write_text(html)
+pathlib.Path(
+    "/sessions/friendly-funny-cannon/mnt/outputs/HOW_IT_WORKS.html"
+).write_text(html)
 print("wrote HTML, mermaid blocks:", len(mermaid_blocks))

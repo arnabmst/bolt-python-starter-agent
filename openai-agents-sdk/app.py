@@ -11,13 +11,21 @@
 
 # --- Standard library imports (built into Python, no install needed) ---
 import logging  # lets us print debug/info/error messages to the terminal
-import os       # lets us read environment variables (secrets/config from the .env file)
+import os  # lets us read environment variables (secrets/config from the .env file)
 
 # --- Third-party imports (installed via requirements.txt / pip) ---
-from dotenv import load_dotenv  # reads a ".env" file and loads its values into os.environ
-from slack_bolt import App  # the core "Bolt" framework class that represents your Slack app
-from slack_bolt.adapter.socket_mode import SocketModeHandler  # runs the app using Socket Mode
-from slack_sdk import WebClient  # low-level Slack API client used to make direct API calls
+from dotenv import (
+    load_dotenv,
+)  # reads a ".env" file and loads its values into os.environ
+from slack_bolt import (
+    App,
+)  # the core "Bolt" framework class that represents your Slack app
+from slack_bolt.adapter.socket_mode import (
+    SocketModeHandler,
+)  # runs the app using Socket Mode
+from slack_sdk import (
+    WebClient,
+)  # low-level Slack API client used to make direct API calls
 
 # --- Local import from this project ---
 # "listeners" refers to the listeners/ folder next to this file.
